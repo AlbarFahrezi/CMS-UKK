@@ -28,13 +28,7 @@
       x-data="{
           username: '{{ old('username', '') }}',
           password: '',
-          showPass: false,
-          activeDemo: '',
-          useDemo(u) {
-              this.username = u;
-              this.password = '123456';
-              this.activeDemo = u;
-          }
+          showPass: false
       }">
 
 <div class="min-h-screen grid lg:grid-cols-12">
@@ -42,8 +36,8 @@
     <div class="lg:col-span-6 bg-white flex items-center justify-center p-6 sm:p-12 border-r border-slate-200">
         <div class="w-full max-w-sm">
             <!-- Brand Logo -->
-            <div class="h-20 overflow-hidden flex items-center mb-6">
-                <img src="{{ asset('CMS.png') }}" alt="CMS Course Management System" class="h-36 w-auto object-contain">
+            <div class="h-24 overflow-hidden flex items-center mb-5">
+                <img src="{{ asset('CMS.png') }}" alt="CMS Course Management System" class="w-56 h-56 max-w-none object-contain">
             </div>
 
             <h1 class="text-xl font-bold text-slate-900 tracking-tight">Masuk ke Akun Operasional</h1>
@@ -81,13 +75,6 @@
                     Masuk
                 </button>
             </form>
-
-            <!-- Akses Akun Demo -->
-            <div class="mt-8 pt-6 border-t border-slate-100">
-                <div class="flex items-center justify-between mb-2.5">
-                    
-                </div>
-            </div>
         </div>
     </div>
 

@@ -15,8 +15,8 @@
 <body class="bg-[#F1F5F9] py-10 px-4 antialiased">
 <div class="max-w-md mx-auto bg-white p-7 rounded-xl border border-slate-200 shadow-xs">
     <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
-        <div class="h-14 overflow-hidden flex items-center">
-            <img src="{{ asset('CMS.png') }}" alt="CMS Course Management System" class="h-24 w-auto object-contain">
+        <div class="h-16 overflow-hidden flex items-center">
+            <img src="{{ asset('CMS.png') }}" alt="CMS Course Management System" class="w-40 h-40 max-w-none object-contain">
         </div>
         <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold shrink-0">LUNAS</span>
     </div>
