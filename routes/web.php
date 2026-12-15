@@ -43,6 +43,7 @@ Route::middleware(['auth', 'role:kasir,admin'])->prefix('kasir')->name('kasir.')
 // Route Mentor
 Route::middleware(['auth', 'role:mentor'])->prefix('mentor')->name('mentor.')->group(function () {
     Route::get('/kelas', [MentorController::class, 'index'])->name('kelas');
+    Route::post('/peserta/{id}/selesai', [MentorController::class, 'selesaikanPeserta'])->name('peserta.selesai');
 });
 
 // Route Owner & Admin

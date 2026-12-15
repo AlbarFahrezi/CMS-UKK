@@ -17,6 +17,7 @@ class Enrollment extends Model
         'id_class',
         'id_user',
         'tgl_pendaftaran',
+        'tgl_selesai',
         'status_pendaftaran',
     ];
 
