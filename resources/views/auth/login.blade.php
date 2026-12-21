@@ -4,7 +4,38 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Masuk — CMS Course Management System</title>
-    <link rel="icon" type="image/png" href="{{ asset('CMS.png') }}">
+    <link id="favicon" rel="icon" type="image/png" href="{{ asset('CMS.png') }}">
+    <script>
+        (function () {
+            const img = new Image();
+            img.src = "{{ asset('CMS.png') }}";
+            img.onload = function () {
+                const size = 128;
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+
+                ctx.beginPath();
+                ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+                ctx.closePath();
+                ctx.clip();
+
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, size, size);
+
+                // Kalibrasi zoom & geser sedikit ke kanan-bawah agar tulisan CMS + toga pas di tengah
+                const scale = 1.48;
+                const drawSize = size * scale;
+                const offsetX = (size - drawSize) / 2 + (size * 0.045);
+                const offsetY = (size - drawSize) / 2 + (size * 0.06);
+                ctx.drawImage(img, offsetX, offsetY, drawSize, drawSize);
+
+                const link = document.getElementById('favicon');
+                if (link) link.href = canvas.toDataURL('image/png');
+            };
+        })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
