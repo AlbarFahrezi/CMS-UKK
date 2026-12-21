@@ -13,7 +13,38 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Dashboard') — CMS Course Management System</title>
-    <link rel="icon" type="image/png" href="{{ asset('CMS.png') }}">
+    <link id="favicon" rel="icon" type="image/png" href="{{ asset('CMS.png') }}">
+    <script>
+        (function () {
+            const img = new Image();
+            img.src = "{{ asset('CMS.png') }}";
+            img.onload = function () {
+                const size = 128;
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+
+                ctx.beginPath();
+                ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+                ctx.closePath();
+                ctx.clip();
+
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, size, size);
+
+                // Kalibrasi zoom & geser sedikit ke kanan-bawah agar tulisan CMS + toga pas di tengah
+                const scale = 1.48;
+                const drawSize = size * scale;
+                const offsetX = (size - drawSize) / 2 + (size * 0.045);
+                const offsetY = (size - drawSize) / 2 + (size * 0.06);
+                ctx.drawImage(img, offsetX, offsetY, drawSize, drawSize);
+
+                const link = document.getElementById('favicon');
+                if (link) link.href = canvas.toDataURL('image/png');
+            };
+        })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -168,6 +199,26 @@
                             <span>Program & Jadwal Kelas</span>
                         </span>
                         @if(request()->routeIs('admin.courses'))
+                            <span class="w-1.5 h-1.5 rounded-full bg-orange-500 dark:bg-orange-400"></span>
+                        @endif
+                    </a>
+                    <a href="{{ route('admin.mentors') }}"
+                       class="group flex items-center justify-between px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('admin.mentors') ? 'bg-orange-500/12 dark:bg-white/10 text-orange-700 dark:text-white font-semibold' : 'text-slate-700 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-slate-200' }}">
+                        <span class="flex items-center gap-2.5">
+                            <i data-lucide="user-check" class="w-4 h-4 {{ request()->routeIs('admin.mentors') ? 'text-orange-600 dark:text-orange-400' : 'text-slate-500 dark:text-slate-500 group-hover:text-slate-800 dark:group-hover:text-slate-300' }}"></i>
+                            <span>Data Mentor Pengajar</span>
+                        </span>
+                        @if(request()->routeIs('admin.mentors'))
+                            <span class="w-1.5 h-1.5 rounded-full bg-orange-500 dark:bg-orange-400"></span>
+                        @endif
+                    </a>
+                    <a href="{{ route('admin.students') }}"
+                       class="group flex items-center justify-between px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('admin.students') ? 'bg-orange-500/12 dark:bg-white/10 text-orange-700 dark:text-white font-semibold' : 'text-slate-700 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-slate-200' }}">
+                        <span class="flex items-center gap-2.5">
+                            <i data-lucide="graduation-cap" class="w-4 h-4 {{ request()->routeIs('admin.students') ? 'text-orange-600 dark:text-orange-400' : 'text-slate-500 dark:text-slate-500 group-hover:text-slate-800 dark:group-hover:text-slate-300' }}"></i>
+                            <span>Master Data Peserta</span>
+                        </span>
+                        @if(request()->routeIs('admin.students'))
                             <span class="w-1.5 h-1.5 rounded-full bg-orange-500 dark:bg-orange-400"></span>
                         @endif
                     </a>
