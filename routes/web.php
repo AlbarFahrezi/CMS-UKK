@@ -65,6 +65,7 @@ Route::middleware(['auth', 'role:mentor'])->prefix('mentor')->name('mentor.')->g
     Route::get('/kelas', [MentorController::class, 'index'])->name('kelas');
     Route::post('/presensi', [MentorController::class, 'storePresensi'])->name('presensi.store');
     Route::post('/peserta/{id}/selesai', [MentorController::class, 'selesaikanPeserta'])->name('peserta.selesai');
+    Route::post('/peserta/{id}/aktifkan', [MentorController::class, 'aktifkanKembali'])->name('peserta.aktifkan');
 });
 
 // Route Owner & Admin
