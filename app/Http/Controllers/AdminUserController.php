@@ -66,7 +66,8 @@ class AdminUserController extends Controller
         $user->username = $validated['username'];
         $user->role = $validated['role'];
 
-        if (!empty($validated['password'])) {
+        $passwordDiubah = !empty($validated['password']);
+        if ($passwordDiubah) {
             $user->password = $validated['password'];
         }
 
@@ -79,13 +80,22 @@ class AdminUserController extends Controller
                     'nama_mentor' => $user->nama_lengkap,
                     'spesialisasi' => $user->mentor->spesialisasi ?? 'Instruktur Kursus',
                     'no_hp' => $user->mentor->no_hp ?? '-',
+                    'alamat' => $user->mentor->alamat ?? '-',
                 ]
             );
         }
 
-        ActivityLog::catat(Auth::id(), 'admin', "Memperbarui data akun user #{$id}: {$user->username} (Role: {$user->role})");
+        $keteranganLog = $passwordDiubah
+            ? "Memperbarui data & mereset password akun user #{$id}: {$user->username} (Role: {$user->role})"
+            : "Memperbarui data akun user #{$id}: {$user->username} (Role: {$user->role})";
 
-        return back()->with('success', "Data akun {$user->username} berhasil diperbarui.");
+        ActivityLog::catat(Auth::id(), 'admin', $keteranganLog);
+
+        $pesanSukses = $passwordDiubah
+            ? "Data dan password baru akun {$user->username} berhasil diperbarui."
+            : "Data akun {$user->username} berhasil diperbarui.";
+
+        return back()->with('success', $pesanSukses);
     }
 
     public function toggleStatus(int $id)

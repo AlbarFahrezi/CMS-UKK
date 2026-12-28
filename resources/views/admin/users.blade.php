@@ -3,7 +3,7 @@
 @section('title', 'Kelola Akun Pengguna')
 
 @section('content')
-<div x-data="{ selectedRole: 'kasir', editUserModal: false, editUser: {}, searchUser: '' }">
+<div x-data="{ selectedRole: 'kasir', editUserModal: false, editUser: {}, editPassword: '', showEditPass: false, showAddPass: false, searchUser: '' }">
     <div class="mb-6">
         <h1 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Kelola Akun Pengguna</h1>
         <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Tambahkan akun staff, kasir, mentor, atau direktur serta atur status aktif login.</p>
@@ -24,7 +24,28 @@
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Password Awal (Min. 6 Karakter)</label>
-                    <input type="password" name="password" required class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs sm:text-sm">
+                    <div class="relative">
+                        <input :type="showAddPass ? 'text' : 'password'"
+                               name="password"
+                               required
+                               minlength="6"
+                               autocomplete="new-password"
+                               placeholder="Min. 6 karakter"
+                               oninvalid="this.setCustomValidity('Password wajib diisi minimal 6 karakter.')"
+                               oninput="this.setCustomValidity('')"
+                               class="w-full px-3 py-2 pr-10 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs sm:text-sm">
+                        <button type="button"
+                                @click="showAddPass = !showAddPass"
+                                aria-label="Tampilkan atau sembunyikan password"
+                                class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 cursor-pointer">
+                            <span x-show="!showAddPass" class="flex items-center">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                            </span>
+                            <span x-show="showAddPass" x-cloak class="flex items-center">
+                                <i data-lucide="eye-off" class="w-4 h-4"></i>
+                            </span>
+                        </button>
+                    </div>
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Role Hak Akses</label>
@@ -88,7 +109,7 @@
                                 <td class="px-5 py-3.5 text-right whitespace-nowrap">
                                     <div class="inline-flex items-center gap-1.5">
                                         <button type="button"
-                                                @click="editUser = {{ json_encode($u) }}; editUserModal = true"
+                                                @click="editUser = {{ json_encode($u) }}; editPassword = ''; showEditPass = false; editUserModal = true; $nextTick(() => { if ($refs.editPassInput) $refs.editPassInput.setCustomValidity(''); })"
                                                 class="px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200">
                                             Edit
                                         </button>
@@ -121,15 +142,15 @@
                 @method('PUT')
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nama Lengkap</label>
-                    <input type="text" name="nama_lengkap" x-model="editUser.nama_lengkap" required class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900">
+                    <input type="text" name="nama_lengkap" x-model="editUser.nama_lengkap" required class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs sm:text-sm">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Username</label>
-                    <input type="text" name="username" x-model="editUser.username" required class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-mono">
+                    <input type="text" name="username" x-model="editUser.username" required class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-mono text-xs sm:text-sm">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Role Hak Akses</label>
-                    <select name="role" x-model="editUser.role" required class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900">
+                    <select name="role" x-model="editUser.role" required class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs sm:text-sm">
                         <option value="kasir">Kasir</option>
                         <option value="mentor">Mentor</option>
                         <option value="admin">Administrator</option>
@@ -137,8 +158,30 @@
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Password Baru (Kosongkan jika tetap)</label>
-                    <input type="password" name="password" placeholder="••••••" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900">
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Password Baru (Min. 6 karakter, kosongkan jika tetap)</label>
+                    <div class="relative">
+                        <input x-ref="editPassInput"
+                               :type="showEditPass ? 'text' : 'password'"
+                               name="password"
+                               x-model="editPassword"
+                               minlength="6"
+                               autocomplete="new-password"
+                               placeholder="••••••"
+                               oninvalid="this.setCustomValidity('Password baru minimal 6 karakter.')"
+                               oninput="this.setCustomValidity('')"
+                               class="w-full px-3 py-2 pr-10 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs sm:text-sm">
+                        <button type="button"
+                                @click="showEditPass = !showEditPass"
+                                aria-label="Tampilkan atau sembunyikan password"
+                                class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 cursor-pointer">
+                            <span x-show="!showEditPass" class="flex items-center">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                            </span>
+                            <span x-show="showEditPass" x-cloak class="flex items-center">
+                                <i data-lucide="eye-off" class="w-4 h-4"></i>
+                            </span>
+                        </button>
+                    </div>
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" @click="editUserModal = false" class="px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold">Batal</button>

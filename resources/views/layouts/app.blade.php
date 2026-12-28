@@ -88,6 +88,42 @@
             border-color: #D5DEE9 !important;
         }
 
+        /* Global Inline Form Validation (Menggantikan popup bawaan browser) */
+        .cms-input-error {
+            border-color: #f43f5e !important;
+            background-color: rgba(255, 241, 242, 0.5) !important;
+            box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.14) !important;
+        }
+        .cms-input-error:focus {
+            outline: none !important;
+        }
+        .dark .cms-input-error {
+            border-color: #fb7185 !important;
+            background-color: rgba(136, 19, 55, 0.18) !important;
+            box-shadow: 0 0 0 3px rgba(251, 113, 133, 0.16) !important;
+        }
+        .cms-inline-error {
+            margin-top: 0.375rem;
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+            font-size: 11px;
+            line-height: 1.35;
+            font-weight: 500;
+            color: #e11d48;
+        }
+        .dark .cms-inline-error {
+            color: #fb7185;
+        }
+        @keyframes cmsShakeX {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+        .cms-shake {
+            animation: cmsShakeX 0.25s ease-in-out;
+        }
+
         @media print {
             .no-print { display: none !important; }
             body, main { background: #fff !important; color: #000 !important; padding: 0 !important; }
@@ -554,6 +590,234 @@
             }
         }
     }
+
+    (function () {
+        const ERROR_ICON = `
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 style="flex-shrink:0;" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+        `;
+
+        function cleanLabelText(text) {
+            return (text || '')
+                .replace(/\(.*?\)/g, '')
+                .replace(/\*/g, '')
+                .replace(/:/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function getFieldLabel(el) {
+            if (el.dataset.label) return el.dataset.label.trim();
+
+            if (el.id) {
+                const selector = window.CSS && CSS.escape ? CSS.escape(el.id) : el.id;
+                const explicit = document.querySelector(`label[for="${selector}"]`);
+                if (explicit) {
+                    const text = cleanLabelText(explicit.textContent);
+                    if (text) return text;
+                }
+            }
+
+            const wrapper = el.parentElement;
+            if (wrapper && wrapper.tagName !== 'FORM') {
+                const sameLevel = wrapper.querySelector('label');
+                if (sameLevel) {
+                    const text = cleanLabelText(sameLevel.textContent);
+                    if (text) return text;
+                }
+                if (wrapper.classList.contains('relative') && wrapper.parentElement && wrapper.parentElement.tagName !== 'FORM') {
+                    const parentLabel = wrapper.parentElement.querySelector('label');
+                    if (parentLabel) {
+                        const text = cleanLabelText(parentLabel.textContent);
+                        if (text) return text;
+                    }
+                }
+            }
+
+            return 'Kolom ini';
+        }
+
+        function getErrorAnchor(el) {
+            const parent = el.parentElement;
+            // Supaya posisi ikon mata pada input password tidak bergeser turun
+            if (parent && parent.classList.contains('relative') && parent.querySelector('button, i, svg')) {
+                return parent;
+            }
+            return el;
+        }
+
+        function clearFieldError(el) {
+            if (!el || !el.classList) return;
+            el.classList.remove('cms-input-error');
+            el.removeAttribute('aria-invalid');
+            const anchor = getErrorAnchor(el);
+            const next = anchor.nextElementSibling;
+            if (next && next.classList.contains('cms-inline-error')) {
+                next.remove();
+            }
+        }
+
+        function clearFormErrors(form) {
+            form.querySelectorAll('.cms-input-error').forEach(el => {
+                el.classList.remove('cms-input-error');
+                el.removeAttribute('aria-invalid');
+            });
+            form.querySelectorAll('.cms-inline-error').forEach(el => el.remove());
+        }
+
+        function getValidationMessage(el) {
+            const label = getFieldLabel(el);
+            const val = el.value || '';
+            const isTextLike = ['text', 'search', 'email', 'url', 'tel', 'password'].includes(el.type) || el.tagName === 'TEXTAREA';
+
+            if (el.hasAttribute('required')) {
+                if (el.type === 'checkbox') {
+                    if (!el.checked) return `${label} wajib dicentang.`;
+                } else if (el.tagName === 'SELECT') {
+                    if (!val) return `${label} wajib dipilih.`;
+                } else if (el.type === 'file') {
+                    if (!el.files || el.files.length === 0) return `${label} wajib dipilih.`;
+                } else if (el.type === 'password' && val === '') {
+                    return `${label} wajib diisi.`;
+                } else if (isTextLike && el.type !== 'password' && val.trim() === '') {
+                    return `${label} wajib diisi.`;
+                } else if (el.validity && el.validity.valueMissing) {
+                    return `${label} wajib diisi.`;
+                }
+            }
+
+            const minLenAttr = el.getAttribute('minlength');
+            if (minLenAttr && val.length > 0 && val.length < parseInt(minLenAttr, 10)) {
+                return `${label} minimal ${minLenAttr} karakter.`;
+            }
+
+            if (el.validity && el.validity.tooLong) {
+                return `${label} maksimal ${el.maxLength} karakter.`;
+            }
+
+            if (el.type === 'email' && val.trim() !== '' && el.validity && el.validity.typeMismatch) {
+                return 'Format email tidak valid.';
+            }
+
+            if (el.type === 'url' && val.trim() !== '' && el.validity && el.validity.typeMismatch) {
+                return 'Format URL tidak valid.';
+            }
+
+            if (el.validity && el.validity.rangeUnderflow) {
+                return `${label} minimal ${el.min}.`;
+            }
+
+            if (el.validity && el.validity.rangeOverflow) {
+                return `${label} maksimal ${el.max}.`;
+            }
+
+            if (el.validity && el.validity.patternMismatch) {
+                return `Format ${label.toLowerCase()} tidak sesuai.`;
+            }
+
+            if (el.validity && el.validity.badInput) {
+                return `Format ${label.toLowerCase()} tidak valid.`;
+            }
+
+            return '';
+        }
+
+        function showFieldError(el, message) {
+            clearFieldError(el);
+            el.classList.add('cms-input-error');
+            el.setAttribute('aria-invalid', 'true');
+
+            const p = document.createElement('p');
+            p.className = 'cms-inline-error cms-shake';
+            p.innerHTML = `${ERROR_ICON}<span></span>`;
+            p.querySelector('span').textContent = message;
+
+            const anchor = getErrorAnchor(el);
+            anchor.insertAdjacentElement('afterend', p);
+        }
+
+        function enableAutoValidate(root) {
+            const scope = root && root.querySelectorAll ? root : document;
+            scope.querySelectorAll('form').forEach(form => {
+                if (!form.hasAttribute('novalidate') && !form.hasAttribute('data-native-validation')) {
+                    form.setAttribute('data-auto-validate', '1');
+                    form.noValidate = true;
+                }
+            });
+            if (root && root.tagName === 'FORM' && !root.hasAttribute('novalidate') && !root.hasAttribute('data-native-validation')) {
+                root.setAttribute('data-auto-validate', '1');
+                root.noValidate = true;
+            }
+        }
+
+        enableAutoValidate(document);
+        if (document.body) {
+            const observer = new MutationObserver(mutations => {
+                for (const m of mutations) {
+                    m.addedNodes.forEach(node => {
+                        if (node.nodeType === 1) enableAutoValidate(node);
+                    });
+                }
+            });
+            observer.observe(document.body, { childList: true, subtree: true });
+        }
+
+        document.addEventListener('submit', function (e) {
+            const form = e.target;
+            if (!form || form.tagName !== 'FORM' || !form.hasAttribute('data-auto-validate')) return;
+
+            clearFormErrors(form);
+
+            const fields = form.querySelectorAll('input, select, textarea');
+            const erroredRadios = new Set();
+            let firstInvalid = null;
+
+            fields.forEach(el => {
+                if (el.disabled || el.type === 'hidden' || el.type === 'submit' || el.type === 'button' || el.type === 'reset') return;
+                // Lewati input yang sedang tersembunyi (misal x-show="false")
+                if (el.getClientRects().length === 0) return;
+
+                if (el.type === 'radio') {
+                    const checked = form.querySelector(`input[type="radio"][name="${el.name.replace(/"/g, '\\"')}"]:checked`);
+                    if (el.required && !checked && !erroredRadios.has(el.name)) {
+                        erroredRadios.add(el.name);
+                        showFieldError(el, `${getFieldLabel(el)} wajib dipilih.`);
+                        if (!firstInvalid) firstInvalid = el;
+                    }
+                    return;
+                }
+
+                const message = getValidationMessage(el);
+                if (message) {
+                    showFieldError(el, message);
+                    if (!firstInvalid) firstInvalid = el;
+                }
+            });
+
+            if (firstInvalid) {
+                e.preventDefault();
+                e.stopPropagation();
+                e.stopImmediatePropagation();
+                firstInvalid.focus({ preventScroll: false });
+            }
+        }, true);
+
+        document.addEventListener('input', function (e) {
+            if (e.target && e.target.classList && e.target.classList.contains('cms-input-error')) {
+                clearFieldError(e.target);
+            }
+        }, true);
+
+        document.addEventListener('change', function (e) {
+            if (e.target && e.target.classList && e.target.classList.contains('cms-input-error')) {
+                clearFieldError(e.target);
+            }
+        }, true);
+    })();
 
     document.addEventListener('DOMContentLoaded', () => {
         if (window.lucide) lucide.createIcons();
